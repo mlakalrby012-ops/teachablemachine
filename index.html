@@ -1,0 +1,265 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية إيلاف للتدريب - لعبة الذكاء الاصطناعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #0f172a;
+            color: white;
+            overflow-x: hidden;
+        }
+        .glass-morphism {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+        .ai-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #0f172a 0%, #1e1b4b 100%);
+            opacity: 0.8;
+        }
+        .floating-robot {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            transform: scale(1.05);
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="ai-bg"></div>
+
+<!-- Audio Elements -->
+<audio id="bgMusic" loop>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+</audio>
+<audio id="correctSound">
+    <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-reward-952.mp3" type="audio/mpeg">
+</audio>
+
+<div id="gameContainer" class="min-h-screen flex items-center justify-center p-4">
+    
+    <!-- Screen 1: Welcome -->
+    <div id="screen-welcome" class="glass-morphism p-8 max-w-md w-full text-center">
+        <div class="mb-6">
+            <svg class="w-24 h-24 mx-auto text-blue-500 floating-robot" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8Z" />
+            </svg>
+        </div>
+        <h1 class="text-3xl font-bold mb-2 text-blue-400">أكاديمية إيلاف للتدريب</h1>
+        <p class="text-sm mb-4 text-gray-300">مؤسس الأكاديمية: الأستاذ عصام نشأت<br>مؤسسة الأكاديمية: الأستاذة نادية الساهلي</p>
+        
+        <div class="space-y-4">
+            <input type="text" id="traineeName" placeholder="أدخل اسمك يا بطل..." class="w-full p-3 rounded-lg bg-slate-800 border border-slate-600 focus:outline-none focus:border-blue-500 text-white text-center">
+            <button onclick="startApp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition btn-glow">دخول اللعبة</button>
+        </div>
+    </div>
+
+    <!-- Screen 2: Training Info -->
+    <div id="screen-info" class="glass-morphism p-8 max-w-md w-full hidden">
+        <h2 class="text-xl font-bold mb-6 text-center">شاركنا تجربتك في إيلاف</h2>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm mb-1 text-gray-400">أفضل دورة حضرتها معنا؟</label>
+                <input type="text" id="bestCourse" class="w-full p-2 rounded bg-slate-800 border border-slate-600">
+            </div>
+            <div>
+                <label class="block text-sm mb-1 text-gray-400">دورة تحب أن تأخذها مستقبلاً؟</label>
+                <input type="text" id="futureCourse" class="w-full p-2 rounded bg-slate-800 border border-slate-600">
+            </div>
+            <div>
+                <label class="block text-sm mb-1 text-gray-400">تقييمك للمدرب (من 5)؟</label>
+                <select id="trainerRating" class="w-full p-2 rounded bg-slate-800 border border-slate-600">
+                    <option value="5">⭐⭐⭐⭐⭐ ممتاز</option>
+                    <option value="4">⭐⭐⭐⭐ جيد جداً</option>
+                    <option value="3">⭐⭐⭐ جيد</option>
+                </select>
+            </div>
+            <button onclick="startQuiz()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition btn-glow">بدء تحدي الذكاء الاصطناعي</button>
+        </div>
+    </div>
+
+    <!-- Screen 3: Quiz -->
+    <div id="screen-quiz" class="glass-morphism p-8 max-w-2xl w-full hidden">
+        <div class="flex justify-between items-center mb-6">
+            <span id="questionCount" class="bg-blue-900 text-blue-200 px-3 py-1 rounded-full text-sm">السؤال: 1 / 10</span>
+            <span id="scoreDisplay" class="text-yellow-400 font-bold">النقاط: 0</span>
+        </div>
+        
+        <div id="questionContainer" class="text-center">
+            <div id="quizIcon" class="text-6xl mb-4">🤖</div>
+            <h3 id="questionText" class="text-2xl font-bold mb-8 h-20">تحميل السؤال...</h3>
+            <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Results -->
+    <div id="screen-result" class="glass-morphism p-8 max-w-md w-full text-center hidden">
+        <div class="text-6xl mb-4">🏆</div>
+        <h2 class="text-3xl font-bold mb-2">تهانينا!</h2>
+        <p id="finalMsg" class="mb-6 text-gray-300"></p>
+        <div class="bg-blue-900/50 p-4 rounded-xl mb-6">
+            <p class="text-lg">درجتك النهائية: <span id="finalScore" class="text-2xl font-bold text-yellow-400">0</span> / 10</p>
+        </div>
+        <button onclick="location.reload()" class="bg-white text-blue-900 font-bold py-2 px-6 rounded-lg hover:bg-gray-200 transition">إعادة المحاولة</button>
+    </div>
+
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "ما هو الهدف الأساسي من الذكاء الاصطناعي في التعليم؟",
+            options: ["استبدال المعلم", "تحسين تجربة التعلم", "تقليل وقت الراحة", "زيادة صعوبة الاختبارات"],
+            correct: 1,
+            icon: "🎓"
+        },
+        {
+            q: "كيف يساعد الروبوت في الفصل الدراسي؟",
+            options: ["تنظيف الأرضية", "تقديم محتوى تفاعلي", "منع الطلاب من الحديث", "لا فائدة له"],
+            correct: 1,
+            icon: "🤖"
+        },
+        {
+            q: "ما معنى 'التعلم التكيفي' المدعوم بالذكاء الاصطناعي؟",
+            options: ["تعلم السباحة", "تغيير المنهج حسب مستوى الطالب", "حفظ الكتب حرفياً", "إجبار الطلاب على الدراسة"],
+            correct: 1,
+            icon: "🧠"
+        },
+        {
+            q: "أي من هذه الأدوات تعتبر تطبيقاً للذكاء الاصطناعي؟",
+            options: ["السبورة الخشبية", "ChatGPT", "القلم الرصاص", "المسطرة"],
+            correct: 1,
+            icon: "💻"
+        },
+        {
+            q: "ما هي ميزة تصحيح الاختبارات آلياً؟",
+            options: ["زيادة الخطأ", "توفير وقت المعلم", "إخفاء الدرجات", "تعب الطلاب"],
+            correct: 1,
+            icon: "📝"
+        },
+        {
+            q: "هل يستطيع الذكاء الاصطناعي تحليل سلوك الطلاب؟",
+            options: ["نعم، لتطوير أدائهم", "لا مستحيل", "فقط في الأفلام", "لا يهتم بالسلوك"],
+            correct: 0,
+            icon: "📊"
+        },
+        {
+            q: "ماذا يسمى الإنسان الآلي الذي يشبه البشر؟",
+            options: ["هاتف", "أندرويد / ريبورت بشري", "حاسوب محمول", "سيارة"],
+            correct: 1,
+            icon: "👨‍💻"
+        },
+        {
+            q: "الذكاء الاصطناعي يساعد ذوي الاحتياجات الخاصة عن طريق:",
+            options: ["تحويل النص لخطابات مسموعة", "زيادة العقبات", "إغلاق البرامج", "تجاهلهم"],
+            correct: 0,
+            icon: "♿"
+        },
+        {
+            q: "تعتبر 'أكاديمية إيلاف' رائدة في مواكبة التكنولوجيا لأنها:",
+            options: ["تمنع استخدام الإنترنت", "تقدم دورات في التقنيات الحديثة", "لا تهتم بالطلاب", "تستخدم الورق فقط"],
+            correct: 1,
+            icon: "🌟"
+        },
+        {
+            q: "مستقبل التعليم مع الذكاء الاصطناعي سيكون:",
+            options: ["أكثر تخصيصاً وذكاءً", "مملاً جداً", "بدون معلمين تماماً", "مثل الماضي تماماً"],
+            correct: 0,
+            icon: "🚀"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userName = "";
+
+    function startApp() {
+        userName = document.getElementById('traineeName').value.trim();
+        if (!userName) {
+            alert("يرجى إدخال اسمك أولاً!");
+            return;
+        }
+        
+        // Start Music
+        document.getElementById('bgMusic').play().catch(e => console.log("Music play blocked by browser"));
+        
+        showScreen('screen-info');
+    }
+
+    function startQuiz() {
+        showScreen('screen-quiz');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById('questionCount').innerText = `السؤال: ${currentQuestion + 1} / 10`;
+        document.getElementById('questionText').innerText = qData.q;
+        document.getElementById('quizIcon').innerText = qData.icon;
+        
+        const optionsGrid = document.getElementById('optionsGrid');
+        optionsGrid.innerHTML = '';
+        
+        qData.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = "p-4 rounded-xl bg-slate-700 hover:bg-blue-600 transition text-right border border-slate-600";
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsGrid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(index) {
+        if (index === questions[currentQuestion].correct) {
+            score++;
+            document.getElementById('correctSound').play();
+            document.getElementById('scoreDisplay').innerText = `النقاط: ${score}`;
+        }
+        
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        showScreen('screen-result');
+        document.getElementById('finalScore').innerText = score;
+        document.getElementById('finalMsg').innerText = `عمل رائع يا ${userName}! لقد أتممت تحدي أكاديمية إيلاف بنجاح.`;
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('#gameContainer > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
+
+```
+
